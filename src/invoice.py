@@ -11,7 +11,3 @@ class Invoice:
             ratio = 0.2
 
         return self.value * ratio
-
-if __name__ == "__main__":
-    invoice = Invoice(value=10, country="IT", customer_type="company")
-    print(invoice.calculate())

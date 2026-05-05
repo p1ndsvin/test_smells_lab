@@ -1,36 +1,29 @@
 import pytest
-from time import sleep
-
 from invoice import Invoice
 
-shared_invoice = Invoice(2500.0, "IT", "company")
+@pytest.fixture
+def shared_invoice():
+    return Invoice(2500.0, "IT", "company")
 
-def test_1():
-    print("starting test")
-    sleep(0.1)
+def test_shared_invoice_calculation(shared_invoice):
     assert shared_invoice.calculate() == 250.0
-    assert Invoice(100.0, "IT", "individual").calculate() == 20.0
 
-def test_2():
-    x = 2500.0
-    y = "IT"
-    z = "company"
-    invoice = Invoice(x, y, z)
-    assert invoice.calculate() == 250.0
+@pytest.mark.parametrize(
+    "amount,country,customer_type,expected",
+    [
+        (2500.0, "IT", "company", 250.0),
+        (100.0, "IT", "individual", 20.0),
+        (1200.0, "FR", "company", 240.0),
+        (500.0, "IT", "company", 50.0),
+        (1000.0, "IT", "company", 100.0),
+    ],
+)
+def test_calculate_tax(amount, country, customer_type, expected):
+    invoice = Invoice(amount, country, customer_type)
+    assert invoice.calculate() == expected
 
-
-def test_3():
-    invoice = Invoice(1200.0, "FR", "company")
-    if invoice.country == "FR":
-        assert invoice.calculate() == 240.0
-
-
-def test_4():
-    invoice = Invoice(500.0, "IT", "company")
-    assert invoice.calculate() == 50.0
-
-
-def test_company_tax():
+def test_calculate_is_idempotent():
     invoice = Invoice(1000.0, "IT", "company")
-    assert invoice.calculate() == 100.0
-    assert invoice.calculate() == 100.0
+    first = invoice.calculate()
+    second = invoice.calculate()
+    assert first == second
